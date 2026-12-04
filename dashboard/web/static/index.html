@@ -20,7 +20,7 @@
             <span class="version" x-text="status.version" x-show="status.version"></span>
         </div>
         <div class="header-right">
-            <span class="status-badge" :class="serviceStateClass" x-text="serviceStateLabel"></span>
+            <span class="status-badge" :class="serviceStateClass" x-text="'Router service: ' + serviceStateLabel"></span>
             <span class="uptime" x-show="status.service?.uptime" x-text="status.service?.uptime"></span>
         </div>
     </header>
@@ -39,14 +39,13 @@
 
         <div class="welcome">
             <h2>Your MAVLink routes</h2>
-            <p>Input is where flight data arrives. Outputs are the places that receive a copy.</p>
         </div>
 
         <!-- Service Control + Input Source row -->
         <div class="card-row">
             <!-- Service Control -->
             <div class="card">
-                <h2 class="card-title">Router</h2>
+                <h2 class="card-title">Router service</h2>
                 <div class="btn-group">
                     <button class="btn btn-primary" @click="serviceAction('restart')" :disabled="loading.service">Restart</button>
                 </div>
@@ -54,7 +53,7 @@
                     <label class="info-label">
                         <span>Enabled at boot:</span>
                         <span class="badge" :class="status.service?.enabled ? 'badge-green' : 'badge-gray'"
-                              x-text="status.service?.enabled ? 'Yes' : 'No'"></span>
+                              x-text="status.service?.enabled == null ? 'Unknown' : (status.service.enabled ? 'Yes' : 'No')"></span>
                     </label>
                 </div>
                 <details class="small-details">
@@ -68,7 +67,7 @@
 
             <!-- Input Source -->
             <div class="card">
-                <h2 class="card-title">Input Source</h2>
+                <h2 class="card-title">Configured input</h2>
                 <div x-show="input">
                     <template x-if="input?.input?.type === 'UartEndpoint'">
                         <div class="input-details">
@@ -97,12 +96,11 @@
         <div class="card-row">
             <div class="card">
                 <div class="card-header-row">
-                    <h2 class="card-title">MAVLink Health</h2>
+                    <h2 class="card-title">MAVLink stream sample</h2>
                     <span class="status-badge" :class="mavlinkStateClass" x-text="mavlinkStateLabel"></span>
                 </div>
-                <p class="health-summary" x-show="diagnostics.mavlink?.active">Heartbeat traffic is reaching the router.</p>
                 <details class="small-details" x-show="diagnostics.mavlink">
-                  <summary>Technical details</summary>
+                  <summary>Probe details</summary>
                   <div class="system-grid health-grid">
                     <div class="system-item">
                         <span class="system-label">Source</span>
@@ -213,18 +211,15 @@
         <!-- Routing -->
         <div class="card">
             <div class="card-header-row">
-                <h2 class="card-title">Routing</h2>
+                <h2 class="card-title">Installed routing configuration</h2>
                 <div class="card-actions">
                     <button class="btn btn-sm btn-outline" @click="showAddWizard = true">+ Add Endpoint</button>
-                    <button class="btn btn-sm btn-outline" @click="showRawConfig = !showRawConfig"
-                            x-text="showRawConfig ? 'Simple View' : 'Advanced: Raw Config'"></button>
                     <a class="btn btn-sm btn-outline doc-btn" :href="diagnostics.docs?.dashboard" target="_blank" rel="noreferrer">Docs</a>
                 </div>
             </div>
-            <p class="card-intro">Add a destination for QGroundControl, MAVSDK, a VPN peer, or another MAVLink tool.</p>
 
             <!-- Card view -->
-            <div x-show="!showRawConfig">
+            <div>
                 <div class="routing-section" x-show="listenerEndpoints.length > 0">
                     <div class="routing-section-header">
                         <h3 class="routing-section-title">Listeners</h3>
@@ -295,14 +290,15 @@
             </div>
 
             <!-- Raw config view -->
-            <div x-show="showRawConfig">
-                <div class="raw-warning">Advanced: a bad raw config can interrupt flight-data routing. Invalid changes are rejected and the previous config is backed up.</div>
-                <textarea class="raw-config" x-model="rawConfig" rows="20"></textarea>
+            <details class="small-details">
+                <summary>Advanced: raw configuration</summary>
+                <div class="raw-warning" id="raw-config-warning">Changes can interrupt routing. The dashboard validates edits and backs up the previous configuration.</div>
+                <textarea class="raw-config" aria-label="Raw router configuration" aria-describedby="raw-config-warning" x-model="rawConfig" rows="20"></textarea>
                 <div class="raw-config-actions">
                     <button class="btn btn-primary" @click="saveRawConfig()" :disabled="loading.config">Save Config</button>
                     <button class="btn btn-outline" @click="loadConfig()">Reload</button>
                 </div>
-            </div>
+            </details>
         </div>
 
         <!-- Add Endpoint Wizard Modal -->

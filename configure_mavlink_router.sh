@@ -2,7 +2,7 @@
 # =============================================================================
 # MAVLink-Anywhere: Mavlink-router Configuration Script
 # =============================================================================
-# Version: 3.1.0
+# Version: 3.1.1
 # Author: Alireza Ghaderi
 # GitHub: https://github.com/alireza787b/mavlink-anywhere
 # =============================================================================
@@ -133,7 +133,7 @@ DASHBOARD_UFW_RULE=false
 
 show_help() {
     cat <<EOF
-MAVLink-Anywhere Configuration Script v3.1.0
+MAVLink-Anywhere Configuration Script v3.1.1
 
 Usage: sudo ./configure_mavlink_router.sh [OPTIONS]
 

@@ -109,15 +109,11 @@ curl -u operator \
 
 ## What the UI shows
 
-The first screen is intentionally short:
+- **Router service** shows the `mavlink-router` service state and whether it is enabled at boot.
+- **Configured input** and **Installed routing configuration** show the saved source, listeners, and outputs. The enabled badge on each endpoint describes its saved configuration.
+- **MAVLink stream sample** shows whether the local probe parsed any MAVLink packets during its sample window. Open **Probe details** to inspect the packet and heartbeat counts.
 
-- router state and restart control;
-- current flight-data input;
-- simple MAVLink health;
-- listeners and output routes;
-- warnings that need attention.
-
-Profiles, raw config, logs, and board details are collapsed as advanced tools.
+Open **Advanced: raw configuration** below the endpoint list to inspect the configuration file alongside the route summary. Profiles and backups, logs, and system details open separately.
 
 Every dashboard route/input change creates a backup. If the router was running, the dashboard restarts it. A failed restart restores the previous files.
 

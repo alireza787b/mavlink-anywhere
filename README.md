@@ -5,7 +5,7 @@ Route MAVLink between a Pixhawk or simulator, a Linux companion computer, and th
 ![MAVLink Anywhere logo](assets/brand/mavlink-anywhere-logo.svg)
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.1.0-blue.svg)](configure_mavlink_router.sh)
+[![Version](https://img.shields.io/badge/version-3.1.1-blue.svg)](configure_mavlink_router.sh)
 
 ## Install on a Raspberry Pi or Linux computer
 

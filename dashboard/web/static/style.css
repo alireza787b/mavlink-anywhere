@@ -210,11 +210,6 @@ body {
 
 .detail-actions { margin: 10px 0 0; }
 
-.health-summary {
-    color: var(--green);
-    font-size: 0.88rem;
-}
-
 .health-grid { margin-top: 12px; }
 
 .advanced-card {
@@ -525,7 +520,7 @@ body {
 .raw-config:focus { outline: none; border-color: var(--accent); }
 
 .raw-warning {
-    margin-bottom: 10px;
+    margin: 10px 0;
     padding: 10px 12px;
     border-left: 3px solid var(--yellow);
     background: rgba(234, 179, 8, 0.08);

@@ -26,7 +26,6 @@ function dashboard() {
         toasts: [],
 
         // UI state
-        showRawConfig: false,
         showAddWizard: false,
         showEditModal: false,
         showProfilePreview: false,
@@ -71,7 +70,7 @@ function dashboard() {
             const state = this.status.service?.state;
             if (state === 'running') return 'Running';
             if (state === 'stopped') return 'Stopped';
-            if (state === 'not_installed') return 'Not Installed';
+            if (state === 'not_installed') return 'Not installed';
             return 'Unknown';
         },
 
@@ -96,8 +95,8 @@ function dashboard() {
 
         get mavlinkStateLabel() {
             if (!this.diagnostics?.mavlink) return 'Unknown';
-            if (this.diagnostics.mavlink.active) return 'Active';
-            if (this.diagnostics.mavlink.available) return 'No Data';
+            if (this.diagnostics.mavlink.active) return 'Packets detected';
+            if (this.diagnostics.mavlink.available) return 'No packets detected';
             return 'Unavailable';
         },
 
