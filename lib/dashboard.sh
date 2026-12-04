@@ -570,20 +570,21 @@ setup_dashboard_service() {
     configure_dashboard_auth "$listen_addr" || return 1
 
     # Write service file
-    generate_dashboard_service "$listen_addr" > "$DASHBOARD_SERVICE_FILE"
-    chmod 644 "$DASHBOARD_SERVICE_FILE"
+    generate_dashboard_service "$listen_addr" > "$DASHBOARD_SERVICE_FILE" || return 1
+    chmod 644 "$DASHBOARD_SERVICE_FILE" || return 1
 
     # Reload and enable
-    systemctl daemon-reload
-    systemctl enable "$DASHBOARD_SERVICE" 2>/dev/null
+    systemctl daemon-reload || return 1
+    systemctl enable "$DASHBOARD_SERVICE" 2>/dev/null || return 1
 
     # Always restart so service file changes and binary updates take effect
-    systemctl restart "$DASHBOARD_SERVICE" 2>/dev/null
+    systemctl restart "$DASHBOARD_SERVICE" || return 1
 
     if systemctl is-active --quiet "$DASHBOARD_SERVICE" 2>/dev/null; then
         ma_log_success "Dashboard service started on ${listen_addr}"
     else
-        ma_log_info "Dashboard service enabled (will start on next boot)"
+        ma_log_warn "Dashboard service did not start"
+        return 1
     fi
 
     return 0
@@ -641,7 +642,8 @@ install_dashboard() {
         if ! install_dashboard_binary "v${MAVLINK_ANYWHERE_VERSION}"; then
             ma_log_warn "Dashboard binary update download failed — trying local source build"
             if ! build_dashboard_binary_from_source; then
-                ma_log_warn "Dashboard binary update failed — keeping existing version"
+                ma_log_warn "Dashboard update incomplete. Previous version: $(get_dashboard_version)"
+                return 1
             fi
         fi
     else
@@ -649,7 +651,7 @@ install_dashboard() {
     fi
 
     # Setup service
-    setup_dashboard_service "$listen_addr"
+    setup_dashboard_service "$listen_addr" || return 1
     maybe_configure_dashboard_ufw "$listen_addr"
 
     echo ""

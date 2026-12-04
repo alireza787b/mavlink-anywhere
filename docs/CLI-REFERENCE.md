@@ -213,6 +213,9 @@ Update only the dashboard and install/refresh the `mla` command:
 sudo ./configure_mavlink_router.sh --install-dashboard
 ```
 
+If the update download and local build both fail, the command exits with an error
+and retains the previous dashboard. Repeat the command after the release is available.
+
 Advanced dashboard authentication flags are retained for automation. See `sudo ./configure_mavlink_router.sh --help`; beginners should use `mla dashboard ...`.
 
 ## Files and services
