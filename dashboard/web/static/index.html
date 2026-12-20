@@ -20,8 +20,11 @@
             <span class="version" x-text="status.version" x-show="status.version"></span>
         </div>
         <div class="header-right">
-            <span class="status-badge" :class="serviceStateClass" x-text="'Router service: ' + serviceStateLabel"></span>
-            <span class="uptime" x-show="status.service?.uptime" x-text="status.service?.uptime"></span>
+            <span class="status-badge" :class="serviceStateClass"
+                  x-text="observations.status.stale ? 'Router: ' + serviceStateLabel + ' (last observed)' : 'Router service: ' + serviceStateLabel"></span>
+            <span class="uptime" x-show="!observations.status.stale && status.service?.uptime" x-text="status.service?.uptime"></span>
+            <time class="uptime" x-show="observations.status.stale" :datetime="observations.status.receivedAt"
+                  x-text="observationTime('status')"></time>
         </div>
     </header>
 
@@ -97,7 +100,10 @@
             <div class="card">
                 <div class="card-header-row">
                     <h2 class="card-title">MAVLink stream sample</h2>
-                    <span class="status-badge" :class="mavlinkStateClass" x-text="mavlinkStateLabel"></span>
+                    <span class="status-badge" :class="mavlinkStateClass"
+                          x-text="mavlinkStateLabel + (observations.diagnostics.stale ? ' (last observed)' : '')"></span>
+                    <time class="uptime" x-show="observations.diagnostics.stale" :datetime="observations.diagnostics.receivedAt"
+                          x-text="observationTime('diagnostics')"></time>
                 </div>
                 <details class="small-details" x-show="diagnostics.mavlink">
                   <summary>Probe details</summary>

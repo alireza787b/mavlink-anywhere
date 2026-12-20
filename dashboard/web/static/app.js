@@ -1,6 +1,9 @@
 // mavlink-anywhere Dashboard — Alpine.js Application
 // No build pipeline, no CDN, works fully offline.
 
+const observationPollMs = { status: 5000, diagnostics: 8000 };
+const observationGraceMs = 2000;
+
 function dashboard() {
     return {
         // State
@@ -14,6 +17,10 @@ function dashboard() {
             alerts: [],
             docs: {},
             firewall: {},
+        },
+        observations: {
+            status: { issued: 0, accepted: 0, stale: false },
+            diagnostics: { issued: 0, accepted: 0, stale: false },
         },
         profileBackups: [],
         profileFileName: '',
@@ -60,6 +67,7 @@ function dashboard() {
 
         // Computed
         get serviceStateClass() {
+            if (this.observations.status.stale) return 'status-unknown';
             const state = this.status.service?.state;
             if (state === 'running') return 'status-running';
             if (state === 'stopped') return 'status-stopped';
@@ -87,7 +95,7 @@ function dashboard() {
         },
 
         get mavlinkStateClass() {
-            if (!this.diagnostics?.mavlink) return 'status-unknown';
+            if (this.observations.diagnostics.stale || !this.diagnostics?.mavlink) return 'status-unknown';
             if (this.diagnostics.mavlink.active) return 'status-running';
             if (this.diagnostics.mavlink.available) return 'status-stopped';
             return 'status-unknown';
@@ -140,9 +148,8 @@ function dashboard() {
             ]);
             this.connectLogStream();
 
-            // Poll status every 5 seconds
-            setInterval(() => this.loadStatus(), 5000);
-            setInterval(() => this.loadDiagnostics(), 8000);
+            setInterval(() => this.loadStatus(), observationPollMs.status);
+            setInterval(() => this.loadDiagnostics(), observationPollMs.diagnostics);
         },
 
         // API calls
@@ -164,12 +171,34 @@ function dashboard() {
             return data;
         },
 
-        async loadStatus() {
+        async loadObservation(name) {
+            const observation = this.observations[name];
+            const request = ++observation.issued;
             try {
-                this.status = await this.api('GET', '/status');
+                const payload = await this.api('GET', '/' + name);
+                if (request < observation.accepted) return;
+                observation.accepted = request;
+                this[name] = payload;
+                observation.receivedAt = new Date().toISOString();
+                observation.stale = false;
+                clearTimeout(observation.expiry);
+                observation.expiry = setTimeout(() => {
+                    observation.stale = true;
+                }, observationPollMs[name] + observationGraceMs);
             } catch (e) {
-                // Silently fail — might be during startup
+                // Retain last observed details. Their expiry also covers stalls.
             }
+        },
+
+        observationTime(name) {
+            const receivedAt = this.observations[name].receivedAt;
+            return receivedAt ? new Date(receivedAt).toLocaleTimeString(undefined, {
+                hour: 'numeric', minute: '2-digit',
+            }) : '';
+        },
+
+        async loadStatus() {
+            await this.loadObservation('status');
         },
 
         async loadEndpoints() {
@@ -217,9 +246,7 @@ function dashboard() {
         },
 
         async loadDiagnostics() {
-            try {
-                this.diagnostics = await this.api('GET', '/diagnostics');
-            } catch (e) { /* ignore */ }
+            await this.loadObservation('diagnostics');
         },
 
         async loadRecentLogs() {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.1.3
+
+- The dashboard marks cached router service and MAVLink sample readings
+  **Last observed** when a refresh is overdue. It shows the last read time
+  and returns to live status when the next observation succeeds.
+
 ## 3.1.2
 
 - The standalone dashboard updater reports failure if both the download and

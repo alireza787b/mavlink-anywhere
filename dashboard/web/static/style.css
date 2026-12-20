@@ -770,6 +770,7 @@ select.input { appearance: auto; }
         gap: 8px;
     }
     .header-left { flex-wrap: wrap; }
+    .header-right { flex-wrap: wrap; }
     .card-header-row { align-items: flex-start; }
     .card-actions { width: 100%; }
     .endpoint-card { padding: 12px; }

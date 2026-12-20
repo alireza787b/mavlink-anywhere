@@ -113,6 +113,10 @@ curl -u operator \
 - **Configured input** and **Installed routing configuration** show the saved source, listeners, and outputs. The enabled badge on each endpoint describes its saved configuration.
 - **MAVLink stream sample** shows whether the local probe parsed any MAVLink packets during its sample window. Open **Probe details** to inspect the packet and heartbeat counts.
 
+An overdue router service or stream refresh shows **Last observed** and the
+last read time. The previous reading remains visible during the gap. A new
+reading clears the label when that source responds again.
+
 Open **Advanced: raw configuration** below the endpoint list to inspect the configuration file alongside the route summary. Profiles and backups, logs, and system details open separately.
 
 Every dashboard route/input change creates a backup. If the router was running, the dashboard restarts it. A failed restart restores the previous files.
