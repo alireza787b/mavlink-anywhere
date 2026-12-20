@@ -124,6 +124,11 @@ cd ~/mavlink-anywhere
 sudo ./configure_mavlink_router.sh --install-dashboard
 ```
 
+If the download and local build both fail, the update exits with an error and
+keeps the previous dashboard. Run the same command after the release can be
+downloaded. If systemd cannot start the dashboard, check
+`systemctl status mavlink-anywhere-dashboard` before retrying.
+
 The update preserves the saved listen address, browser credentials, API token, and router config.
 
 Prebuilt binaries are published for Linux `arm6`, `arm64`, and `amd64`. If a matching download is unavailable and Go is installed, setup tries a local build. The router still works if the optional dashboard cannot be installed.
